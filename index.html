@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Maths">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#2140c4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1440" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<title>Maths Practice</title>
+<style>
+/* VOICE: friendly, bright, a quick classroom drill — no clutter.
+   IDEA: a sheet of maths graph paper with a highlighter marking the answer's shape.
+   PICTURE: × ÷ as an a×b rectangle on a 12×12 grid; + − as columns of ten on a 20×10 grid.
+   COLOUR and TYPE: cobalt ground, white paper, highlighter yellow and sky blue, red-pen answer; SF Pro Rounded + system sans.
+   LAYOUT: one column — sum, grid, buttons, then question types and tables. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#2140c4,#0b1440);
+  --paper:light-dark(#ffffff,#121c4a);
+  --ink:light-dark(#14205a,#eef1ff);
+  --soft:light-dark(#5a669b,#a9b3e6);
+  --line:light-dark(#d5ddff,#25316e);
+  --line2:light-dark(#aebcff,#3a4890);
+  --hi:light-dark(#ffd23f,#ffcc2e);
+  --hiedge:light-dark(#e0a800,#ffe07a);
+  --blu:light-dark(#47b8ff,#4cc3ff);
+  --bluedge:light-dark(#0c7fd0,#b5e6ff);
+  --pen:light-dark(#e0322b,#ff6b5e);
+  --onbg:#ffffff;
+}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,system-ui,sans-serif;overflow-x:clip;min-height:100vh;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
+button{touch-action:manipulation}
+main{max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top) + clamp(16px,4vw,40px)) max(4vw,12px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 40px) max(4vw,12px,env(safe-area-inset-left))}
+h1{font:600 22px/1.1 ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;color:var(--onbg);margin:0 0 14px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h1 small{font:500 15px -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,system-ui,sans-serif;opacity:.8}
+.card{background:var(--paper);border-radius:22px;padding:clamp(14px,3vw,26px);box-shadow:0 18px 40px rgba(0,0,30,.28)}
+.sum{font:700 clamp(40px,11vw,64px)/1.05 ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;text-align:center;margin:0 0 6px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sum .ans{color:var(--pen)}
+.sum .q{color:var(--line2)}
+.hint{text-align:center;color:var(--soft);font-size:15px;margin:0 0 10px;min-height:3.1em;text-wrap:balance}
+.board{display:block;width:100%;max-width:520px;height:auto;margin:0 auto;cursor:pointer;border-radius:12px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.board.wide{max-width:600px}
+.board:focus-visible{outline:3px solid var(--hiedge);outline-offset:4px}
+.g{stroke:var(--line);stroke-width:.3}
+.g5{stroke:var(--line2);stroke-width:.45}
+.ax{font:600 4.6px ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;fill:var(--soft);text-anchor:middle;dominant-baseline:central}
+.ax.sm{font-size:3.8px}
+.ax.on{fill:var(--ink);font-weight:700}
+.rect{fill:var(--hi);stroke:var(--hiedge);stroke-width:.8}
+.cell{stroke:var(--hiedge);stroke-width:.35;opacity:.55}
+.ca{fill:var(--hi);stroke:var(--hiedge);stroke-width:.3}
+.cb{fill:var(--blu);stroke:var(--bluedge);stroke-width:.3}
+.cx{fill:none;stroke:var(--pen);stroke-width:.3;stroke-dasharray:.8 .6}
+.xl{stroke:var(--pen);stroke-width:.4;opacity:.8}
+.tn{fill:none;stroke:var(--pen);stroke-width:.7}
+.in{font-family:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;font-weight:700;fill:var(--pen);text-anchor:middle;dominant-baseline:central}
+.in.soft{fill:var(--hiedge);opacity:.9}
+.grow{animation:grow .45s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes grow{from{transform:scale(0)}to{transform:scale(1)}}
+.pop{animation:pop .3s ease-out;transform-box:fill-box;transform-origin:center}
+@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.grow,.pop{animation:none}}
+.row{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+button{font:600 17px ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;min-height:48px;padding:0 22px;border-radius:999px;border:2px solid transparent;cursor:pointer}
+button:focus-visible{outline:3px solid var(--hiedge);outline-offset:2px}
+.primary{background:var(--ink);color:var(--paper)}
+.ghost{background:transparent;color:var(--ink);border-color:var(--line2)}
+.opts{margin-top:22px;color:var(--onbg)}
+.opts h2{font:600 17px ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;margin:0 0 8px}
+.opts h2 span{font:500 14px -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,system-ui,sans-serif;opacity:.8}
+.chips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.chips.ops{grid-template-columns:repeat(4,minmax(0,1fr))}
+.chip{min-height:44px;padding:0 4px;border-radius:12px;background:rgba(255,255,255,.12);color:var(--onbg);border-color:rgba(255,255,255,.35);font-size:18px}
+.chip[aria-pressed=true]{background:var(--hi);border-color:var(--hi);color:#14205a}
+.ops .chip{font-size:16px}
+.ops .chip b{font-size:22px;margin-right:4px}
+.tables.off{opacity:.45}
+.links{display:flex;gap:16px;margin-top:6px;font-size:15px}
+.links button{min-height:44px;padding:0;background:none;color:var(--onbg);text-decoration:underline;font:700 15px -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,system-ui,sans-serif}
+.stat{margin-top:6px;font-size:15px;opacity:.85}
+@media(max-width:420px){.chips{grid-template-columns:repeat(4,minmax(0,1fr))}.ops .chip span{display:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Maths practice <small>× ÷ to 12 · + − to 99</small></h1>
+  <section class="card" aria-live="polite">
+    <p class="sum" id="sum">7 × 8 = <span class="q">?</span></p>
+    <p class="hint" id="hint">Tap the picture to see the answer</p>
+    <svg class="board" id="board" viewBox="0 0 132 132" role="button" tabindex="0" aria-label="Question picture. Tap to reveal the answer."></svg>
+    <div class="row">
+      <button class="ghost" id="reveal" type="button">Show answer</button>
+      <button class="primary" id="next" type="button">Next question</button>
+    </div>
+  </section>
+  <section class="opts">
+    <h2>Question types</h2>
+    <div class="chips ops" id="ops"></div>
+  </section>
+  <section class="opts tables" id="tablesBox">
+    <h2>Times tables <span id="tnote">for × and ÷</span></h2>
+    <div class="chips" id="chips"></div>
+    <div class="links">
+      <button type="button" id="all">Select all</button>
+      <button type="button" id="none">Clear</button>
+    </div>
+    <p class="stat" id="stat"></p>
+  </section>
+</main>
+<script>
+{
+  const OPS=[['mul','×','Times'],['div','÷','Divide'],['add','+','Add'],['sub','−','Take']];
+  const board=document.getElementById('board'), sum=document.getElementById('sum'),
+        hint=document.getElementById('hint'), chips=document.getElementById('chips'),
+        opsEl=document.getElementById('ops'), stat=document.getElementById('stat'),
+        revealBtn=document.getElementById('reveal'), tablesBox=document.getElementById('tablesBox'),
+        tnote=document.getElementById('tnote');
+  const all12=()=>new Set(Array.from({length:12},(_,i)=>i+1));
+  let picked=all12(), ops=new Set(OPS.map(o=>o[0]));
+  const load=(k,f)=>{try{const s=JSON.parse(localStorage.getItem(k)||'null');if(Array.isArray(s)&&s.length)return new Set(s.filter(f))}catch(e){}return null};
+  picked=load('tt-picked',n=>n>=1&&n<=12)||picked;
+  ops=load('tt-ops',o=>OPS.some(x=>x[0]===o))||ops;
+  const save=()=>{try{localStorage.setItem('tt-picked',JSON.stringify([...picked]));localStorage.setItem('tt-ops',JSON.stringify([...ops]))}catch(e){}};
+  const r=(lo,hi)=>lo+Math.floor(Math.random()*(hi-lo+1));
+  const pick=arr=>arr[Math.floor(Math.random()*arr.length)];
+  const s=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+
+  let q=null,shown=false,count=0,last='';
+
+  const renderChips=()=>{
+    chips.innerHTML=Array.from({length:12},(_,i)=>i+1).map(n=>`<button type="button" class="chip" data-n="${n}" aria-pressed="${picked.has(n)}">${n}</button>`).join('');
+    opsEl.innerHTML=OPS.map(([k,sym,lab])=>`<button type="button" class="chip" data-op="${k}" aria-pressed="${ops.has(k)}"><b>${sym}</b><span>${lab}</span></button>`).join('');
+    const usesTables=ops.has('mul')||ops.has('div');
+    tablesBox.classList.toggle('off',!usesTables);
+    tnote.textContent=usesTables?'for × and ÷':'— turn on × or ÷ to use these';
+  };
+
+  // ---------- question maker ----------
+  const make=()=>{
+    const pool=[...picked];
+    let avail=[...ops].filter(o=>(o==='add'||o==='sub')||pool.length);
+    if(!avail.length)return null;
+    const op=pick(avail);
+    if(op==='mul'){const t=pick(pool),o=r(1,12);const [a,b]=Math.random()<.5?[t,o]:[o,t];
+      return{op,txt:`${a} × ${b}`,ans:a*b,rows:a,cols:b}}
+    if(op==='div'){const t=pick(pool),k=r(1,12);
+      return{op,txt:`${t*k} ÷ ${t}`,ans:k,rows:t,cols:k,total:t*k}}
+    if(op==='add'){let a=r(10,99),b=r(1,99);if(Math.random()<.5)[a,b]=[b,a];
+      return{op,txt:`${a} + ${b}`,ans:a+b,a,b}}
+    const a=r(10,99),b=r(1,a);
+    return{op,txt:`${a} − ${b}`,ans:a-b,a,b};
+  };
+
+  // ---------- pictures ----------
+  const grid12=()=>{
+    const M=12,C=10;let g='';
+    for(let i=0;i<=12;i++){const p=M+i*C,c=i%6===0?'g5':'g';
+      g+=`<line class="${c}" x1="${p}" y1="${M}" x2="${p}" y2="${M+120}"/><line class="${c}" x1="${M}" y1="${p}" x2="${M+120}" y2="${p}"/>`}
+    const colOn=q.op==='mul'||shown;
+    for(let i=1;i<=12;i++){
+      g+=`<text class="ax${i===q.cols&&colOn?' on':''}" x="${M+(i-.5)*C}" y="${M/2}">${i}</text><text class="ax${i===q.rows?' on':''}" x="${M/2}" y="${M+(i-.5)*C}">${i}</text>`}
+    const w=q.cols*C,h=q.rows*C;let cells='';
+    for(let i=1;i<q.cols;i++)cells+=`<line class="cell" x1="${M+i*C}" y1="${M}" x2="${M+i*C}" y2="${M+h}"/>`;
+    for(let j=1;j<q.rows;j++)cells+=`<line class="cell" x1="${M}" y1="${M+j*C}" x2="${M+w}" y2="${M+j*C}"/>`;
+    const label=(v,cls)=>{const d=String(v).length,fs=Math.max(5,Math.min(h*.62,w/(d*.62),34));
+      return`<text class="in ${cls}" x="${M+w/2}" y="${M+h/2}" font-size="${fs.toFixed(1)}">${v}</text>`};
+    let txt='';
+    if(shown)txt=label(q.ans,'pop');
+    else if(q.op==='div')txt=label(q.total,'soft');
+    board.setAttribute('viewBox','0 0 132 132');board.classList.remove('wide');
+    board.innerHTML=`${g}<g class="fill" style="transform-origin:${M}px ${M}px"><rect class="rect" x="${M}" y="${M}" width="${w}" height="${h}" rx="1.2"/>${cells}</g>${txt}`;
+  };
+
+  const blocks=()=>{
+    // 20 columns × 10 rows; each column holds ten, filled bottom-up, left to right
+    const S=6,X=6,Y=4,H=60;let g='';
+    for(let i=0;i<=20;i++){const x=X+i*S;g+=`<line class="${i%5===0?'g5':'g'}" x1="${x}" y1="${Y}" x2="${x}" y2="${Y+H}"/>`}
+    for(let j=0;j<=10;j++){const y=Y+j*S;g+=`<line class="${j%10===0?'g5':'g'}" x1="${X}" y1="${y}" x2="${X+120}" y2="${y}"/>`}
+    g+=`<text class="ax sm" x="${X}" y="${Y+H+5}">0</text>`;
+    for(const c of [5,10,15,20])g+=`<text class="ax sm" x="${X+c*S}" y="${Y+H+5}">${c*10}</text>`;
+    const pos=k=>[X+Math.floor(k/10)*S,Y+(9-k%10)*S];
+    let f='';
+    const cell=(k,cls)=>{const [x,y]=pos(k);return`<rect class="${cls}" x="${x+.25}" y="${y+.25}" width="${S-.5}" height="${S-.5}" rx=".6"/>`};
+    if(q.op==='add'){
+      for(let k=0;k<q.a;k++)f+=cell(k,'ca');
+      for(let k=q.a;k<q.a+q.b;k++)f+=cell(k,'cb');
+    }else{
+      for(let k=0;k<q.a;k++){
+        if(k>=q.a-q.b){const [x,y]=pos(k);f+=cell(k,'cx')+`<line class="xl" x1="${x+1.2}" y1="${y+1.2}" x2="${x+S-1.2}" y2="${y+S-1.2}"/>`}
+        else f+=cell(k,'ca');
+      }
+    }
+    let t='';
+    if(shown){
+      const tens=Math.floor(q.ans/10),ones=q.ans%10;
+      for(let c=0;c<tens;c++)t+=`<rect class="tn" x="${X+c*S}" y="${Y}" width="${S}" height="${H}" rx=".8"/>`;
+      if(ones)t+=`<rect class="tn" x="${X+tens*S}" y="${Y+H-ones*S}" width="${S}" height="${ones*S}" rx=".8"/>`;
+      t=`<g class="pop">${t}</g>`;
+    }
+    board.setAttribute('viewBox','0 0 132 72');board.classList.add('wide');
+    board.innerHTML=`${g}<g class="fill" style="transform-origin:${X}px ${Y+H}px">${f}</g>${t}`;
+  };
+
+  const hints=()=>{
+    const tail=' — tap for the next one';
+    if(q.op==='mul')return shown?`${s(q.rows,'row')} of ${q.cols}${tail}`:'Tap the rectangle to see the answer';
+    if(q.op==='div')return shown?`${s(q.rows,'row')} of ${q.cols}${tail}`:`${q.total} squares in ${s(q.rows,'row')} — how many in each row?`;
+    if(shown)return`${q.ans} is ${s(Math.floor(q.ans/10),'ten')} and ${s(q.ans%10,'one')}${tail}`;
+    return q.op==='add'?`Yellow ${q.a} plus blue ${q.b}. Each column is 10.`:`Start with ${q.a} and cross out ${q.b}. Each column is 10.`;
+  };
+
+  const draw=()=>{
+    if(q.op==='mul'||q.op==='div')grid12();else blocks();
+    sum.innerHTML=`${q.txt} = `+(shown?`<span class="ans">${q.ans}</span>`:`<span class="q">?</span>`);
+    hint.textContent=hints();
+    revealBtn.textContent=shown?'Hide answer':'Show answer';
+    board.setAttribute('aria-label',shown?`${q.txt} = ${q.ans}. Tap for the next question.`:`${q.txt}. Tap to reveal the answer.`);
+    stat.textContent=count?`${s(count,'question')} this session`:'';
+  };
+
+  const next=()=>{
+    let nq,tries=0;
+    do{nq=make()}while(nq&&nq.txt===last&&tries++<20);
+    if(!nq){hint.textContent='Pick a question type, or a times table for × and ÷';return}
+    q=nq;last=q.txt;shown=false;count++;
+    draw();
+    const g=board.querySelector('.fill');
+    if(g){g.classList.remove('grow');void g.getBBox();g.classList.add('grow')}
+  };
+
+  const tap=()=>{if(!q)return next();if(shown)next();else{shown=true;draw()}};
+
+  board.addEventListener('click',tap);
+  board.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tap()}});
+  revealBtn.addEventListener('click',()=>{if(!q)return;shown=!shown;draw()});
+  document.getElementById('next').addEventListener('click',next);
+  document.addEventListener('keydown',e=>{if(e.target===document.body&&(e.key==='n'||e.key==='ArrowRight'))next()});
+  chips.addEventListener('click',e=>{
+    const c=e.target.closest('.chip');if(!c)return;
+    const n=+c.dataset.n;
+    if(picked.has(n))picked.delete(n);else picked.add(n);
+    c.setAttribute('aria-pressed',picked.has(n));save();
+  });
+  opsEl.addEventListener('click',e=>{
+    const c=e.target.closest('.chip');if(!c)return;
+    const o=c.dataset.op;
+    if(ops.has(o))ops.delete(o);else ops.add(o);
+    save();renderChips();
+  });
+  document.getElementById('all').addEventListener('click',()=>{picked=all12();renderChips();save()});
+  document.getElementById('none').addEventListener('click',()=>{picked=new Set();renderChips();save()});
+
+  renderChips();
+  next();
+  if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
